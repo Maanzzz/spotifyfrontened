@@ -104,7 +104,7 @@ async function main() {
       </li>`;
   }
 
-  //  Song list click (no double .mp3)
+
   Array.from(document.querySelector(".Songlist").getElementsByTagName("li")).forEach(e => {
     e.addEventListener("click", () => {
       const clickedTrack = e.querySelector(".info").firstElementChild.innerHTML.trim();
@@ -112,7 +112,7 @@ async function main() {
     });
   });
 
-  // Play/Pause button
+
   play.addEventListener("click", () => {
     if (currentsong.paused) {
       currentsong.play();
@@ -122,7 +122,7 @@ async function main() {
       play.src = "play.svg";
     }
   });
-  // Next button
+
   next.addEventListener("click", () => {
     let index = songs.indexOf(currentsong.src.split("/").slice(-1)[0]);
     if ((index + 1) < songs.length) {
@@ -130,7 +130,7 @@ async function main() {
     }
   });
 
-  //  Previous button
+
   previous.addEventListener("click", () => {
     let index = songs.indexOf(currentsong.src.split("/").slice(-1)[0]);    if ((index - 1) >= 0) {
       playmusic(songs[index - 1]);
@@ -138,18 +138,18 @@ async function main() {
   });
 
 
-  // Time update function
+
   currentsong.addEventListener("timeupdate", () => {
     document.querySelector(".songduration").textContent =
       `${secondsToMinutes(currentsong.currentTime)} / ${secondsToMinutes(currentsong.duration)}`;
       document.querySelector(".circle").style.left = `${(currentsong.currentTime / currentsong.duration) * 100}%`;
   });
 }
-// add an event to volume range input
+
 document.querySelector(".range input[type='range']").addEventListener("input", (e) => {
   currentsong.volume = e.target.value / 100;
 });
-// add an event to volume image to mute/unmute
+
 document.querySelector(".volume img").addEventListener("click", () => {
   if (currentsong.muted) {
     currentsong.muted = false;

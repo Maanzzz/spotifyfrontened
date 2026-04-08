@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       const doc = parser.parseFromString(text, "text/html");
       const templates = doc.querySelectorAll(".template");
 
-      // Auto-generate song names as song1, song2, song3...
+
       return Array.from(templates).map((template, index) => ({
         song: `song${index + 1}.mp3`,
         img: template.dataset.img,
