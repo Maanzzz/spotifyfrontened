@@ -34,9 +34,8 @@ document.addEventListener("DOMContentLoaded", async function () {
       const doc = parser.parseFromString(text, "text/html");
       const templates = doc.querySelectorAll(".template");
 
-
-      return Array.from(templates).map((template, index) => ({
-        song: `song${index + 1}.mp3`,
+return Array.from(templates).map((template) => ({
+  song: template.dataset.song.replace("songs/", ""),
         img: template.dataset.img,
         title: template.dataset.title,
         artist: template.dataset.artist,
@@ -50,7 +49,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   const playMusic = (songPath, shouldPlay = true) => {
     if (!songPath) return console.error("Song path not found!");
 
-    const fullSongUrl = `http://127.0.0.1:3000/songs/${songPath}`;
+    const fullSongUrl = songPath.startsWith("songs/") ? songPath : `songs/${songPath}`;
     audioPlayer.src = fullSongUrl;
 
     if (shouldPlay) {
@@ -75,9 +74,20 @@ document.addEventListener("DOMContentLoaded", async function () {
       return;
     }
 
-    currentIndex = songIndexFromUrl;
+    const songPathFromUrl = urlParams.get("song");
+    if (songPathFromUrl) {
+      currentIndex = songMetadata.findIndex(s => s.song === songPathFromUrl.replace("songs/", ""));
+      if (currentIndex === -1) currentIndex = 0;
+    } else {
+      currentIndex = songIndexFromUrl;
+    }
+    
     const initialSong = songMetadata[currentIndex];
-    updatePlayerUI({ img: initialImg, title: initialTitle, artist: initialArtist });
+    updatePlayerUI({ 
+      img: initialImg || initialSong.img, 
+      title: initialTitle || initialSong.title, 
+      artist: initialArtist || initialSong.artist 
+    });
     playMusic(initialSong.song, false);
 
     playBtn.addEventListener("click", () => {

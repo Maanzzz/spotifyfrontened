@@ -41,24 +41,35 @@ function secondsToMinutes(seconds) {
 }
 
 async function getsongs() {
-  let a = await fetch("http://127.0.0.1:3000/songs/");
-  let response = await a.text();
-  console.log(response);
-
-  let div = document.createElement("div");
-  div.innerHTML = response;
-  let as = div.getElementsByTagName("a");
-
-  let songs = []; 
-  for (let index = 0; index < as.length; index++) {
-    const element = as[index];
-    if (element.href.endsWith(".mp3")) {
-      const url = new URL(element.href);
-      const filename = decodeURIComponent(url.pathname.split('/').pop()).replace(/^\\songs\\/, "");
-      songs.push(filename);
+  try {
+    let a = await fetch("songs.json");
+    if (!a.ok) throw new Error("Failed to fetch songs.json");
+    let songs = await a.json();
+    return songs;
+  } catch (e) {
+    console.error("Error fetching songs.json, falling back to directory scraping:", e);
+    // Fallback to directory scraping if songs.json fails
+    try {
+      let a = await fetch("/songs/");
+      let response = await a.text();
+      let div = document.createElement("div");
+      div.innerHTML = response;
+      let as = div.getElementsByTagName("a");
+      let songs = [];
+      for (let index = 0; index < as.length; index++) {
+        const element = as[index];
+        if (element.href.endsWith(".mp3")) {
+          const url = new URL(element.href);
+          const filename = decodeURIComponent(url.pathname.split('/').pop()).replace(/^\\songs\\/, "");
+          songs.push(filename);
+        }
+      }
+      return songs;
+    } catch (err) {
+      console.error("Directory scraping failed too:", err);
+      return ["song1.mp3", "song2.mp3", "song3.mp3", "song4.mp3", "song5.mp3"]; // Last resort hardcoded
     }
   }
-  return songs;
 }
 
 
@@ -68,7 +79,7 @@ const playmusic = (track, pause = false) => {
     return;
   }
   let cleanTrack = track.trim().replace(/^\/+/, "").replace(/^songs[\\/]+/, "");
-  const songPath = `http://127.0.0.1:3000/songs/${cleanTrack}`;
+  const songPath = `/songs/${cleanTrack}`;
   currentsong.src = songPath;
 
   if (!pause) {
